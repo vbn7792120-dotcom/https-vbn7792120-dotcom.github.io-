@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026–2027 個人財務＋交易風控與復盤儀表板</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--panel2:#1e2731;--line:#2a3542;--text:#e6edf3;--muted:#8b98a5;--accent:#3fb68b;--accent2:#4c8dff;--red:#f0647a;--amber:#f0b44c;--radius:14px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,-apple-system,sans-serif;font-size:14px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:18px 24px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,#13202a,#0f1419)}
+header h1{font-size:20px;margin:0}
+header .sub{color:var(--muted);font-size:12px;margin-top:4px}
+nav{display:flex;gap:6px;flex-wrap:wrap;padding:12px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+nav button{background:transparent;border:1px solid transparent;color:var(--muted);padding:8px 14px;border-radius:999px;cursor:pointer;font-size:14px}
+nav button.active{background:var(--panel2);color:var(--text);border-color:var(--line)}
+main{padding:20px 24px 60px;max-width:1400px;margin:0 auto}
+section.tab{display:none}section.tab.active{display:block}
+.grid{display:grid;gap:14px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.card h3{margin:0 0 10px;font-size:14px;color:var(--muted);font-weight:600}
+.kpi .label{color:var(--muted);font-size:12px}
+.kpi .value{font-size:24px;font-weight:700;margin-top:6px;font-variant-numeric:tabular-nums}
+.kpi .hint{color:var(--muted);font-size:11px;margin-top:4px}
+.pos{color:var(--accent)} .neg{color:var(--red)} .warn{color:var(--amber)}
+.two{grid-template-columns:repeat(auto-fit,minmax(380px,1fr));margin-top:14px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{color:var(--muted);font-weight:600;font-size:12px;background:var(--panel)}
+td.l,th.l{text-align:left}
+.tablewrap{overflow:auto;max-height:520px;border-radius:10px}
+input,select,textarea{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:7px 9px;font-size:13px;font-family:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent2);outline-offset:-1px}
+.form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:14px}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+button.btn{background:var(--accent);color:#06231a;border:0;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer;font-size:13px}
+button.ghost{background:transparent;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;font-size:13px}
+button.danger{color:var(--red)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bar{height:8px;background:var(--panel2);border-radius:99px;overflow:hidden;min-width:90px}
+.bar>i{display:block;height:100%;background:var(--accent)}
+.bar.over>i{background:var(--red)} .bar.near>i{background:var(--amber)}
+.note{color:var(--muted);font-size:12px;line-height:1.6}
+.pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;border:1px solid var(--line)}
+.pill.ok{color:var(--accent);border-color:var(--accent)} .pill.bad{color:var(--red);border-color:var(--red)}
+.alert{padding:10px 12px;border-radius:10px;border:1px solid var(--line);margin-bottom:8px;font-size:13px}
+.alert.bad{border-color:var(--red);background:rgba(240,100,122,.08)} .alert.warn{border-color:var(--amber);background:rgba(240,180,76,.08)} .alert.ok{border-color:var(--accent);background:rgba(63,182,139,.08)}
+svg text{fill:var(--muted);font-size:11px}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.row b{font-variant-numeric:tabular-nums;text-align:right}
+.demo-banner[hidden]{display:none}
+.demo-banner{background:rgba(76,141,255,.1);border:1px solid var(--accent2);color:#bcd3ff;padding:8px 14px;border-radius:10px;margin-bottom:14px;font-size:13px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
+@media (max-width:600px){main{padding:14px}header{padding:14px}nav{padding:10px 14px}.two{grid-template-columns:1fr}}
+@media print{nav,.toolbar,.form,.demo-banner,footer{display:none}body{background:#fff;color:#000}.card{break-inside:avoid;border-color:#ccc}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>2026–2027 個人財務＋交易風控與復盤儀表板</h1><div class="sub">記帳・預算・交易日誌・倉位計算・風控檢查・月復盤｜單一檔案，離線可用</div></div>
+  <div class="toolbar">
+    <button class="ghost" id="btnExport">匯出備份 JSON</button>
+    <button class="ghost" id="btnImport">匯入 JSON</button>
+    <input type="file" id="fileImport" accept="application/json,.json" hidden>
+    <button class="ghost" id="btnCsv">匯出交易 CSV</button>
+    <button class="ghost danger" id="btnReset">清空資料</button>
+  </div>
+</header>
+<nav id="nav">
+  <button data-tab="overview" class="active">總覽</button>
+  <button data-tab="ledger">收支記帳</button>
+  <button data-tab="budget">預算</button>
+  <button data-tab="trades">交易日誌</button>
+  <button data-tab="risk">風控計算機</button>
+  <button data-tab="review">復盤</button>
+  <button data-tab="settings">設定</button>
+</nav>
+<main>
+  <div id="demoBanner" class="demo-banner" hidden><span>目前顯示的是<b>範例資料</b>，方便預覽功能。開始使用前請按「清空範例資料」。</span><button class="ghost" id="btnClearDemo">清空範例資料</button></div>
+
+  <section class="tab active" id="tab-overview">
+    <div class="form"><label>統計月份 <input type="month" id="ovMonth"></label></div>
+    <div class="grid kpis" id="ovKpis"></div>
+    <div id="ovAlerts" style="margin-top:14px"></div>
+    <div class="grid two">
+      <div class="card"><h3>交易帳戶權益曲線（依平倉順序）</h3><div id="eqChart"></div></div>
+      <div class="card"><h3>近 6 個月收入 vs 支出</h3><div id="cfChart"></div></div>
+    </div>
+    <div class="grid two">
+      <div class="card"><h3>本月支出分類</h3><div id="catBreak"></div></div>
+      <div class="card"><h3>各商品交易績效（全部期間）</h3><div class="tablewrap"><table id="symTable"></table></div></div>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-ledger">
+    <div class="card">
+      <h3>新增收支</h3>
+      <form class="form" id="ledForm">
+        <label>日期 <input type="date" name="date" required></label>
+        <label>類型 <select name="type"><option>支出</option><option>收入</option></select></label>
+        <label>分類 <select name="cat" id="ledCat"></select></label>
+        <label>項目 <input name="item" placeholder="例：午餐" required></label>
+        <label>金額 <input type="number" name="amount" min="0" step="0.01" required></label>
+        <label>帳戶 <select name="acct"><option>現金</option><option>銀行</option><option>信用卡</option><option>電子支付</option><option>交易帳戶</option></select></label>
+        <label>備註 <input name="note"></label>
+        <button class="btn" type="submit">新增</button>
+      </form>
+      <div class="toolbar" style="margin-bottom:10px">
+        <label class="note">月份 <input type="month" id="ledMonth"></label>
+        <label class="note">類型 <select id="ledType"><option value="">全部</option><option>收入</option><option>支出</option></select></label>
+        <input id="ledSearch" placeholder="搜尋項目／備註">
+        <span class="note" id="ledSum"></span>
+      </div>
+      <div class="tablewrap"><table id="ledTable"></table></div>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-budget">
+    <div class="card">
+      <h3>每月預算（支出分類）</h3>
+      <div class="form"><label>月份 <input type="month" id="budMonth"></label></div>
+      <div class="tablewrap"><table id="budTable"></table></div>
+      <p class="note">預算金額直接在表格中修改。在「設定」可以新增或刪除分類。預算使用率 ≥ 80% 顯示黃色，超過 100% 顯示紅色。</p>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-trades">
+    <div class="card">
+      <h3>新增交易</h3>
+      <form class="form" id="trForm">
+        <label>平倉日期 <input type="date" name="date" required></label>
+        <label>商品 <input name="symbol" list="symList" placeholder="XAU/USD" required><datalist id="symList"><option>XAU/USD</option><option>EUR/USD</option><option>GBP/USD</option><option>USD/JPY</option><option>BTC/USDT</option><option>ETH/USDT</option><option>台積電 2330</option></datalist></label>
+        <label>方向 <select name="side"><option>多</option><option>空</option></select></label>
+        <label>策略 <select name="strategy" id="trStrat"></select></label>
+        <label>進場價 <input type="number" step="any" name="entry" required></label>
+        <label>出場價 <input type="number" step="any" name="exit" required></label>
+        <label>單位數量 <input type="number" step="any" name="qty" min="0" required></label>
+        <label>每單位每 1 價格跳動的損益 <input type="number" step="any" name="pv" value="1" min="0"></label>
+        <label>停損價（選填） <input type="number" step="any" name="sl"></label>
+        <label>手續費／點差成本 <input type="number" step="any" name="fees" value="0" min="0"></label>
+        <label>損益幣別 <select name="ccy" id="trCcy"></select></label>
+        <label>遵守計畫 <select name="followed"><option>是</option><option>否</option></select></label>
+        <label>情緒 <select name="emotion"><option>平穩</option><option>自信</option><option>焦慮</option><option>報復性</option><option>FOMO</option><option>猶豫</option></select></label>
+        <label>檢討筆記 <input name="note" style="min-width:220px"></label>
+        <button class="btn" type="submit">新增交易</button>
+      </form>
+      <p class="note">淨損益 ＝（出場－進場）× 方向 × 單位數量 × 每單位跳動損益 － 成本。例：黃金 0.01 手（1 盎司），價格每動 1 美元損益 1 美元，「跳動損益」填 1；外匯 1,000 單位，價格每動 1「跳動損益」填 1,000。R 倍數 ＝ 淨損益 ÷ 初始風險（有填停損價時才計算）。</p>
+      <div class="toolbar" style="margin-bottom:10px">
+        <label class="note">月份 <input type="month" id="trMonth"></label>
+        <label class="note">商品 <select id="trSymF"><option value="">全部</option></select></label>
+        <span class="note" id="trSum"></span>
+      </div>
+      <div class="tablewrap"><table id="trTable"></table></div>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-risk">
+    <div class="calc">
+      <div class="card">
+        <h3>倉位大小計算機</h3>
+        <div class="form" id="psForm">
+          <label>帳戶權益 <input type="number" id="psEq" step="any"></label>
+          <label>單筆風險 % <input type="number" id="psRisk" step="any" value="1"></label>
+          <label>進場價 <input type="number" id="psEntry" step="any"></label>
+          <label>停損價 <input type="number" id="psStop" step="any"></label>
+          <label>目標價 <input type="number" id="psTarget" step="any"></label>
+          <label>每單位跳動損益 <input type="number" id="psPv" step="any" value="1"></label>
+          <label>最小下單單位 <input type="number" id="psMin" step="any" value="1"></label>
+          <label>匯率：1 單位損益幣別 ＝ ? 記帳幣別 <input type="number" id="psFx" step="any" value="1"></label>
+        </div>
+        <div id="psOut"></div>
+        <p class="note">若帳戶以 TWD 計、商品損益以 USD 計（如黃金、外匯），「匯率」請填 USD→TWD 匯率；同幣別則填 1。</p>
+      </div>
+      <div class="card">
+        <h3>風控規則檢查（可自行調整）</h3>
+        <div class="form">
+          <label>單筆風險上限 % <input type="number" id="rkTrade" step="any"></label>
+          <label>單日虧損上限 % <input type="number" id="rkDay" step="any"></label>
+          <label>最大回撤上限 % <input type="number" id="rkDD" step="any"></label>
+        </div>
+        <div id="rkOut"></div>
+        <p class="note">預設值為保守範例，不代表任何建議。規則只依你輸入的交易日誌計算；單筆風險以「起始交易資金」為基準。</p>
+      </div>
+      <div class="card">
+        <h3>期望值與連虧風險</h3>
+        <div id="expOut"></div>
+        <p class="note">期望值 ＝ 勝率 × 平均獲利 － 敗率 × 平均虧損。「連虧機率」是假設每筆交易獨立時的理論值，實際交易並非完全獨立。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-review">
+    <div class="form"><label>復盤月份 <input type="month" id="rvMonth"></label><button class="ghost" onclick="window.print()">列印／存成 PDF</button></div>
+    <div class="grid kpis" id="rvKpis"></div>
+    <div class="grid two">
+      <div class="card"><h3>依策略</h3><div class="tablewrap"><table id="rvStrat"></table></div></div>
+      <div class="card"><h3>紀律與情緒</h3><div id="rvDisc"></div></div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h3>本月復盤筆記</h3>
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+        <label class="note">做得好的地方<textarea id="rvGood" rows="5" style="width:100%"></textarea></label>
+        <label class="note">需要改進的地方<textarea id="rvBad" rows="5" style="width:100%"></textarea></label>
+        <label class="note">下個月的行動<textarea id="rvNext" rows="5" style="width:100%"></textarea></label>
+      </div>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-settings">
+    <div class="grid two">
+      <div class="card">
+        <h3>基本設定</h3>
+        <div class="form">
+          <label>記帳幣別 <select id="stBase"></select></label>
+          <label>起始交易資金（記帳幣別） <input type="number" id="stStart" step="any"></label>
+        </div>
+        <h3>幣別匯率（1 單位外幣 ＝ 多少記帳幣別）</h3>
+        <div id="stRates"></div>
+        <button class="ghost" id="btnAddCcy">＋新增幣別</button>
+        <p class="note">匯率需手動更新；交易損益會依此換算成記帳幣別。</p>
+      </div>
+      <div class="card">
+        <h3>分類管理</h3>
+        <div class="form"><label>新增支出分類 <input id="newExpCat"></label><button class="ghost" id="btnAddExp">新增</button></div>
+        <div id="expCats" class="toolbar"></div>
+        <div class="form" style="margin-top:14px"><label>新增收入分類 <input id="newIncCat"></label><button class="ghost" id="btnAddInc">新增</button></div>
+        <div id="incCats" class="toolbar"></div>
+        <h3 style="margin-top:18px">策略清單</h3>
+        <div class="form"><label>新增策略 <input id="newStrat"></label><button class="ghost" id="btnAddStrat">新增</button></div>
+        <div id="stratList" class="toolbar"></div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>個人財務＋交易風控與復盤儀表板 ｜ 資料只儲存在你自己的瀏覽器（localStorage），不會上傳到任何伺服器。本工具僅供記帳與紀律管理，不構成投資建議。</footer>
+
+<script>
+const DEFAULTS = {"settings": {"base": "TWD", "startEquity": 100000, "rates": {"USD": 31.5}, "expCats": ["餐飲", "交通", "居住", "水電瓦斯", "通訊", "娛樂", "購物", "醫療", "學習", "其他"], "incCats": ["薪資", "接案", "投資收益", "其他收入"], "strategies": ["A 均線趨勢", "B 通道突破", "手動裁量", "其他"], "risk": {"perTrade": 1, "dailyLoss": 3, "maxDD": 10}}};
+const KEY = "fin_dash_blank_v1";
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num = v => { const n = parseFloat(v); return Number.isFinite(n) ? n : 0; };
+const ym = d => String(d).slice(0, 7);
+const today = () => new Date().toLocaleDateString("sv-SE");
+
+function freshState(){
+  return {version:1, demo:false, settings: JSON.parse(JSON.stringify(DEFAULTS.settings)), ledger:[], trades:[], budgets:{}, reviews:{}};
+}
+let S = load();
+function load(){
+  try { const raw = localStorage.getItem(KEY); if (raw) return Object.assign(freshState(), JSON.parse(raw)); } catch(e) {}
+  const s = freshState();
+  if (DEFAULTS.demo) { const d = JSON.parse(JSON.stringify(DEFAULTS.demo)); s.ledger = d.ledger || []; s.trades = d.trades || []; s.budgets = d.budgets || {}; s.reviews = d.reviews || {}; s.demo = true; }
+  return s;
+}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) { alert("無法儲存：瀏覽器儲存空間不可用"); } }
+
+// ---------- currency ----------
+const base = () => S.settings.base;
+function rate(c){ return (!c || c === base()) ? 1 : (num(S.settings.rates[c]) || 1); }
+function fmt(v, c=base(), d){
+  const dec = d ?? (["TWD","JPY","KRW"].includes(c) ? 0 : 2);
+  return (v < 0 ? "-" : "") + c + " " + Math.abs(v).toLocaleString("zh-TW", {minimumFractionDigits: dec, maximumFractionDigits: dec});
+}
+const cls = v => v > 0 ? "pos" : v < 0 ? "neg" : "";
+
+// ---------- trade math ----------
+function tradeCalc(t){
+  const dir = t.side === "空" ? -1 : 1;
+  const gross = (num(t.exit) - num(t.entry)) * dir * num(t.qty) * (num(t.pv) || 1);
+  const net = gross - num(t.fees);
+  let risk = null, R = null;
+  if (t.sl !== "" && t.sl != null && Number.isFinite(parseFloat(t.sl))) {
+    risk = Math.abs(num(t.entry) - num(t.sl)) * num(t.qty) * (num(t.pv) || 1);
+    if (risk > 0) R = net / risk;
+  }
+  return {gross, net, netBase: net * rate(t.ccy), risk, R};
+}
+function sortedTrades(){ return [...S.trades].sort((a,b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0); }
+function equitySeries(){
+  let eq = num(S.settings.startEquity), peak = eq, maxDD = 0, maxDDpct = 0;
+  const pts = [{i:0, eq, date:"起始"}];
+  sortedTrades().forEach((t, i) => {
+    eq += tradeCalc(t).netBase; peak = Math.max(peak, eq);
+    const dd = peak - eq, ddp = peak > 0 ? dd / peak : 0;
+    maxDD = Math.max(maxDD, dd); maxDDpct = Math.max(maxDDpct, ddp);
+    pts.push({i:i+1, eq, date:t.date});
+  });
+  const curDD = peak - eq;
+  return {pts, eq, peak, maxDD, maxDDpct, curDD, curDDpct: peak > 0 ? curDD / peak : 0};
+}
+function stats(list){
+  const pn = list.map(t => tradeCalc(t).netBase);
+  const wins = pn.filter(x => x > 0), losses = pn.filter(x => x < 0);
+  const gp = wins.reduce((a,b)=>a+b,0), gl = -losses.reduce((a,b)=>a+b,0);
+  const Rs = list.map(t => tradeCalc(t).R).filter(r => r != null);
+  return {
+    n: pn.length, net: pn.reduce((a,b)=>a+b,0),
+    winRate: pn.length ? wins.length / pn.length : 0,
+    avgWin: wins.length ? gp / wins.length : 0, avgLoss: losses.length ? gl / losses.length : 0,
+    pf: gl > 0 ? gp / gl : (gp > 0 ? Infinity : 0),
+    payoff: losses.length && wins.length ? (gp / wins.length) / (gl / losses.length) : 0,
+    avgR: Rs.length ? Rs.reduce((a,b)=>a+b,0) / Rs.length : null,
+    expectancy: pn.length ? pn.reduce((a,b)=>a+b,0) / pn.length : 0,
+  };
+}
+const pfStr = pf => pf === Infinity ? "∞" : pf.toFixed(2);
+
+// ---------- charts ----------
+function lineChart(pts){
+  if (pts.length < 2) return '<p class="note">尚無交易資料。</p>';
+  const W = 640, H = 240, P = 56;
+  const ys = pts.map(p => p.eq), mn = Math.min(...ys), mx = Math.max(...ys), span = (mx - mn) || 1;
+  const x = i => P + (W - P - 12) * i / (pts.length - 1);
+  const y = v => 12 + (H - 40) * (1 - (v - mn) / span);
+  const d = pts.map((p,i) => (i ? "L" : "M") + x(i).toFixed(1) + "," + y(p.eq).toFixed(1)).join(" ");
+  const area = d + " L" + x(pts.length-1).toFixed(1) + "," + (H-28) + " L" + x(0) + "," + (H-28) + " Z";
+  const ticks = [mn, (mn+mx)/2, mx].map(v => '<line x1="' + P + '" x2="' + (W-12) + '" y1="' + y(v).toFixed(1) + '" y2="' + y(v).toFixed(1) + '" stroke="#2a3542"/><text x="' + (P-6) + '" y="' + (y(v)+4).toFixed(1) + '" text-anchor="end">' + Math.round(v).toLocaleString() + '</text>').join("");
+  const last = pts[pts.length-1];
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="權益曲線">' + ticks + '<path d="' + area + '" fill="rgba(63,182,139,.12)"/><path d="' + d + '" fill="none" stroke="#3fb68b" stroke-width="2.2"/><circle cx="' + x(pts.length-1).toFixed(1) + '" cy="' + y(last.eq).toFixed(1) + '" r="4" fill="#3fb68b"/><text x="' + x(0) + '" y="' + (H-8) + '">' + esc(pts[1].date) + '</text><text x="' + (W-12) + '" y="' + (H-8) + '" text-anchor="end">' + esc(last.date) + '</text></svg>';
+}
+function barChart(rows){
+  const W = 640, H = 240, P = 60, n = rows.length;
+  const mx = Math.max(1, ...rows.flatMap(r => [r.inc, r.exp]));
+  const bw = (W - P - 12) / n;
+  const y = v => 12 + (H - 44) * (1 - v / mx);
+  let s = '<line x1="' + P + '" x2="' + (W-12) + '" y1="' + y(0) + '" y2="' + y(0) + '" stroke="#2a3542"/><text x="' + (P-6) + '" y="' + (y(mx)+4) + '" text-anchor="end">' + Math.round(mx).toLocaleString() + '</text><text x="' + (P-6) + '" y="' + (y(0)+4) + '" text-anchor="end">0</text>';
+  rows.forEach((r, i) => {
+    const x0 = P + i * bw;
+    s += '<rect x="' + (x0 + bw*0.15).toFixed(1) + '" y="' + y(r.inc).toFixed(1) + '" width="' + (bw*0.3).toFixed(1) + '" height="' + (y(0)-y(r.inc)).toFixed(1) + '" fill="#4c8dff" rx="2"><title>收入 ' + Math.round(r.inc) + '</title></rect>';
+    s += '<rect x="' + (x0 + bw*0.5).toFixed(1) + '" y="' + y(r.exp).toFixed(1) + '" width="' + (bw*0.3).toFixed(1) + '" height="' + (y(0)-y(r.exp)).toFixed(1) + '" fill="#f0647a" rx="2"><title>支出 ' + Math.round(r.exp) + '</title></rect>';
+    s += '<text x="' + (x0 + bw/2).toFixed(1) + '" y="' + (H-8) + '" text-anchor="middle">' + r.m.slice(2) + '</text>';
+  });
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="收支長條圖">' + s + '</svg><div class="note"><span style="color:#4c8dff">■</span> 收入　<span style="color:#f0647a">■</span> 支出</div>';
+}
+
+// ---------- helpers ----------
+function monthsBack(m, k){ const [y, mo] = m.split("-").map(Number); const out = []; for (let i = k-1; i >= 0; i--) { const d = new Date(y, mo-1-i, 1); out.push(d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0")); } return out; }
+function ledgerMonth(m){ const l = S.ledger.filter(x => ym(x.date) === m); return {inc: l.filter(x=>x.type==="收入").reduce((a,x)=>a+num(x.amount),0), exp: l.filter(x=>x.type==="支出").reduce((a,x)=>a+num(x.amount),0)}; }
+function latestMonth(){ const ds = [...S.ledger.map(x=>x.date), ...S.trades.map(x=>x.date)].sort(); return ds.length ? ym(ds[ds.length-1]) : ym(today()); }
+function ccyOptions(sel){ return [...new Set([base(), ...Object.keys(S.settings.rates)])].map(c => '<option ' + (c===sel?"selected":"") + '>' + esc(c) + '</option>').join(""); }
+function spentCat(m, c){ return S.ledger.filter(x => x.type==="支出" && x.cat===c && ym(x.date)===m).reduce((a,x)=>a+num(x.amount),0); }
+
+// ---------- render: overview ----------
+function renderOverview(){
+  const m = $("#ovMonth").value || latestMonth(); $("#ovMonth").value = m;
+  const lm = ledgerMonth(m);
+  const mt = S.trades.filter(t => ym(t.date) === m);
+  const st = stats(mt), all = stats(S.trades), eq = equitySeries();
+  const k = [
+    ["本月收入", fmt(lm.inc), "pos", ""],
+    ["本月支出", fmt(lm.exp), "neg", ""],
+    ["本月結餘", fmt(lm.inc - lm.exp), cls(lm.inc - lm.exp), lm.inc ? "儲蓄率 " + ((lm.inc-lm.exp)/lm.inc*100).toFixed(1) + "%" : ""],
+    ["本月交易淨損益", fmt(st.net), cls(st.net), st.n + " 筆交易"],
+    ["本月勝率", st.n ? (st.winRate*100).toFixed(1) + "%" : "—", "", st.n ? "盈虧比 PF " + pfStr(st.pf) : ""],
+    ["交易帳戶權益", fmt(eq.eq), "", "起始 " + fmt(num(S.settings.startEquity))],
+    ["目前回撤", (eq.curDDpct*100).toFixed(2) + "%", eq.curDDpct > 0 ? "warn" : "", "歷史最大 " + (eq.maxDDpct*100).toFixed(2) + "%"],
+    ["累計交易期望值／筆", all.n ? fmt(all.expectancy) : "—", cls(all.expectancy), "全部 " + all.n + " 筆"],
+  ];
+  $("#ovKpis").innerHTML = k.map(a => '<div class="card kpi"><div class="label">' + a[0] + '</div><div class="value ' + a[2] + '">' + a[1] + '</div><div class="hint">' + a[3] + '</div></div>').join("");
+  const alerts = [];
+  const lim = S.settings.risk;
+  if (eq.curDDpct*100 >= num(lim.maxDD) && eq.curDDpct > 0) alerts.push(["bad", "目前回撤 " + (eq.curDDpct*100).toFixed(2) + "% 已達最大回撤上限 " + lim.maxDD + "%：依規則應停止交易並檢討。"]);
+  const byDay = {}; S.trades.forEach(t => byDay[t.date] = (byDay[t.date]||0) + tradeCalc(t).netBase);
+  const startEq = num(S.settings.startEquity);
+  const badDays = Object.entries(byDay).filter(e => ym(e[0])===m && startEq > 0 && -e[1] / startEq * 100 >= num(lim.dailyLoss));
+  if (badDays.length) alerts.push(["warn", "本月有 " + badDays.length + " 天單日虧損達 " + lim.dailyLoss + "% 上限：" + badDays.map(x=>x[0]).join("、")]);
+  const over = S.settings.expCats.filter(c => num(S.budgets[c]) > 0 && spentCat(m, c) > num(S.budgets[c]));
+  if (over.length) alerts.push(["warn", "本月超出預算的分類：" + over.join("、")]);
+  const notFollowed = mt.filter(t => t.followed === "否").length;
+  if (notFollowed) alerts.push(["warn", "本月有 " + notFollowed + " 筆交易未遵守計畫，建議在復盤中檢討。"]);
+  if (!alerts.length) alerts.push(["ok", "本月沒有觸發任何風控或預算警示。"]);
+  $("#ovAlerts").innerHTML = alerts.map(a => '<div class="alert ' + a[0] + '">' + esc(a[1]) + '</div>').join("");
+  $("#eqChart").innerHTML = lineChart(eq.pts);
+  $("#cfChart").innerHTML = barChart(monthsBack(m, 6).map(mm => Object.assign({m: mm}, ledgerMonth(mm))));
+  const rows = S.settings.expCats.map(c => [c, spentCat(m, c)]).filter(r => r[1] > 0).sort((a,b)=>b[1]-a[1]);
+  $("#catBreak").innerHTML = rows.length ? rows.map(r => '<div class="row"><span>' + esc(r[0]) + '</span><span style="display:flex;gap:10px;align-items:center"><span class="bar" style="width:140px"><i style="width:' + (r[1]/rows[0][1]*100).toFixed(0) + '%"></i></span><b>' + fmt(r[1]) + '</b></span></div>').join("") : '<p class="note">本月沒有支出紀錄。</p>';
+  const syms = [...new Set(S.trades.map(t=>t.symbol))];
+  $("#symTable").innerHTML = '<thead><tr><th class="l">商品</th><th>筆數</th><th>勝率</th><th>PF</th><th>淨損益</th></tr></thead><tbody>' + (syms.length ? syms.map(s => { const x = stats(S.trades.filter(t=>t.symbol===s)); return '<tr><td class="l">' + esc(s) + '</td><td>' + x.n + '</td><td>' + (x.winRate*100).toFixed(1) + '%</td><td>' + pfStr(x.pf) + '</td><td class="' + cls(x.net) + '">' + fmt(x.net) + '</td></tr>'; }).join("") : '<tr><td colspan="5" class="note">尚無交易</td></tr>') + '</tbody>';
+}
+
+// ---------- ledger ----------
+function fillCatSelect(){
+  const type = $("#ledForm [name=type]").value;
+  const cats = type === "收入" ? S.settings.incCats : S.settings.expCats;
+  $("#ledCat").innerHTML = cats.map(c => '<option>' + esc(c) + '</option>').join("");
+}
+function renderLedger(){
+  const m = $("#ledMonth").value, ty = $("#ledType").value, q = $("#ledSearch").value.trim().toLowerCase();
+  let l = [...S.ledger].sort((a,b)=> a.date < b.date ? 1 : -1);
+  if (m) l = l.filter(x => ym(x.date) === m);
+  if (ty) l = l.filter(x => x.type === ty);
+  if (q) l = l.filter(x => (x.item + " " + (x.note||"")).toLowerCase().includes(q));
+  const inc = l.filter(x=>x.type==="收入").reduce((a,x)=>a+num(x.amount),0), exp = l.filter(x=>x.type==="支出").reduce((a,x)=>a+num(x.amount),0);
+  $("#ledSum").textContent = l.length + " 筆｜收入 " + fmt(inc) + "｜支出 " + fmt(exp) + "｜結餘 " + fmt(inc-exp);
+  $("#ledTable").innerHTML = '<thead><tr><th class="l">日期</th><th class="l">類型</th><th class="l">分類</th><th class="l">項目</th><th>金額</th><th class="l">帳戶</th><th class="l">備註</th><th></th></tr></thead><tbody>' +
+    (l.length ? l.map(x => '<tr><td class="l">' + esc(x.date) + '</td><td class="l ' + (x.type==="收入"?"pos":"neg") + '">' + esc(x.type) + '</td><td class="l">' + esc(x.cat) + '</td><td class="l">' + esc(x.item) + '</td><td>' + fmt(num(x.amount)) + '</td><td class="l">' + esc(x.acct) + '</td><td class="l">' + esc(x.note) + '</td><td><button class="ghost danger" data-del-led="' + x.id + '">刪除</button></td></tr>').join("") : '<tr><td colspan="8" class="note">沒有符合的紀錄</td></tr>') + '</tbody>';
+}
+
+// ---------- budget ----------
+function renderBudget(){
+  const m = $("#budMonth").value || latestMonth(); $("#budMonth").value = m;
+  let tb = 0, ts = 0;
+  const rows = S.settings.expCats.map(c => {
+    const b = num(S.budgets[c]), s = spentCat(m, c); tb += b; ts += s;
+    const pct = b > 0 ? s / b * 100 : 0;
+    const state = b > 0 && pct > 100 ? "over" : pct >= 80 ? "near" : "";
+    return '<tr><td class="l">' + esc(c) + '</td><td><input type="number" min="0" step="1" data-bud="' + esc(c) + '" value="' + (b || "") + '" style="width:110px;text-align:right"></td><td>' + fmt(s) + '</td><td class="' + (b && s>b ? "neg" : "") + '">' + (b ? fmt(b - s) : "—") + '</td><td style="width:180px"><div class="bar ' + state + '"><i style="width:' + Math.min(100,pct).toFixed(0) + '%"></i></div></td><td>' + (b ? pct.toFixed(0) + "%" : "—") + '</td></tr>';
+  }).join("");
+  $("#budTable").innerHTML = '<thead><tr><th class="l">分類</th><th>預算</th><th>已支出</th><th>剩餘</th><th>使用率</th><th>%</th></tr></thead><tbody>' + rows + '<tr><td class="l"><b>合計</b></td><td><b>' + fmt(tb) + '</b></td><td><b>' + fmt(ts) + '</b></td><td><b>' + fmt(tb-ts) + '</b></td><td></td><td>' + (tb ? (ts/tb*100).toFixed(0)+"%" : "") + '</td></tr></tbody>';
+}
+
+// ---------- trades ----------
+function renderTrades(){
+  const m = $("#trMonth").value, sf = $("#trSymF").value;
+  const syms = [...new Set(S.trades.map(t=>t.symbol))];
+  $("#trSymF").innerHTML = '<option value="">全部</option>' + syms.map(s => '<option ' + (s===sf?"selected":"") + '>' + esc(s) + '</option>').join("");
+  let l = sortedTrades().reverse();
+  if (m) l = l.filter(t => ym(t.date) === m);
+  if (sf) l = l.filter(t => t.symbol === sf);
+  const st = stats(l);
+  $("#trSum").textContent = st.n + " 筆｜淨損益 " + fmt(st.net) + "｜勝率 " + (st.n?(st.winRate*100).toFixed(1):"0") + "%｜PF " + pfStr(st.pf);
+  $("#trTable").innerHTML = '<thead><tr><th class="l">日期</th><th class="l">商品</th><th class="l">方向</th><th class="l">策略</th><th>進場</th><th>出場</th><th>數量</th><th>成本</th><th>淨損益</th><th>換算 ' + esc(base()) + '</th><th>R</th><th class="l">守紀</th><th class="l">情緒</th><th class="l">筆記</th><th></th></tr></thead><tbody>' +
+    (l.length ? l.map(t => { const c = tradeCalc(t); const cc = t.ccy || base(); return '<tr><td class="l">' + esc(t.date) + '</td><td class="l">' + esc(t.symbol) + '</td><td class="l ' + (t.side==="空"?"neg":"pos") + '">' + esc(t.side) + '</td><td class="l">' + esc(t.strategy) + '</td><td>' + esc(t.entry) + '</td><td>' + esc(t.exit) + '</td><td>' + esc(t.qty) + '</td><td>' + esc(t.fees||0) + '</td><td class="' + cls(c.net) + '">' + fmt(c.net, cc) + '</td><td class="' + cls(c.netBase) + '">' + fmt(c.netBase) + '</td><td>' + (c.R==null?"—":c.R.toFixed(2)) + '</td><td class="l">' + (t.followed==="否"?'<span class="pill bad">否</span>':'<span class="pill ok">是</span>') + '</td><td class="l">' + esc(t.emotion) + '</td><td class="l">' + esc(t.note) + '</td><td><button class="ghost danger" data-del-tr="' + t.id + '">刪除</button></td></tr>'; }).join("") : '<tr><td colspan="15" class="note">沒有符合的交易</td></tr>') + '</tbody>';
+}
+
+// ---------- risk ----------
+function renderRisk(){
+  const eq = num($("#psEq").value), rp = num($("#psRisk").value), en = num($("#psEntry").value), sp = num($("#psStop").value), tp = $("#psTarget").value === "" ? null : num($("#psTarget").value), pv = num($("#psPv").value) || 1, mn = num($("#psMin").value) || 1;
+  const fx = num($("#psFx").value) || 1;
+  const riskAmt = eq * rp / 100, dist = Math.abs(en - sp);
+  let html = "";
+  if (eq > 0 && dist > 0) {
+    const raw = (riskAmt / fx) / (dist * pv);
+    const units = Math.floor(raw / mn + 1e-9) * mn;
+    const actualRisk = units * dist * pv * fx;
+    const rr = tp==null ? null : Math.abs(tp - en) / dist;
+    const wrongSide = (tp!=null && ((sp < en && tp <= en) || (sp > en && tp >= en)));
+    html = '<div class="row"><span>可承受風險金額</span><b>' + fmt(riskAmt) + '</b></div>' +
+      (fx !== 1 ? '<div class="row"><span>換算為損益幣別的風險金額</span><b>' + (riskAmt / fx).toLocaleString(undefined,{maximumFractionDigits:2}) + '</b></div>' : '') +
+      '<div class="row"><span>停損距離</span><b>' + dist.toLocaleString(undefined,{maximumFractionDigits:6}) + '</b></div>' +
+      '<div class="row"><span>理論單位數</span><b>' + raw.toFixed(4) + '</b></div>' +
+      '<div class="row"><span>建議下單單位（向下取整至最小單位）</span><b class="' + (units>0?"pos":"neg") + '">' + (units > 0 ? +units.toFixed(6) : "0（最小單位已超過風險上限）") + '</b></div>' +
+      '<div class="row"><span>實際風險</span><b>' + fmt(actualRisk) + '（' + (actualRisk/eq*100).toFixed(2) + '%）</b></div>' +
+      '<div class="row"><span>風報比</span><b>' + (rr==null?"—":rr.toFixed(2) + (wrongSide ? "（目標價與停損在同一側，請檢查）" : "")) + '</b></div>' +
+      (units<=0 ? '<div class="alert bad" style="margin-top:10px">以目前最小下單單位，這筆交易無法在風險上限內進場：代表資金規模相對最小下單單位不足，硬下單會超出風險上限。</div>' : '');
+  } else html = '<p class="note">請輸入帳戶權益、進場價與不同於進場價的停損價。</p>';
+  $("#psOut").innerHTML = html;
+
+  const lim = S.settings.risk;
+  const e = equitySeries(), startEq = num(S.settings.startEquity);
+  const byDay = {}; S.trades.forEach(t => byDay[t.date] = (byDay[t.date]||0) + tradeCalc(t).netBase);
+  const days = Object.entries(byDay).sort();
+  const worst = days.reduce((a,x) => x[1] < a[1] ? x : a, ["—", 0]);
+  const over = S.trades.filter(t => { const c = tradeCalc(t); return c.risk != null && startEq > 0 && c.risk * rate(t.ccy) / startEq * 100 > num(lim.perTrade) * 1.0001; });
+  const noSL = S.trades.filter(t => tradeCalc(t).risk == null).length;
+  const ddBad = e.curDDpct*100 >= num(lim.maxDD) && e.curDDpct > 0;
+  $("#rkOut").innerHTML =
+    '<div class="row"><span>目前回撤</span><b class="' + (ddBad ? "neg" : "") + '">' + (e.curDDpct*100).toFixed(2) + '% / 上限 ' + lim.maxDD + '% ' + (ddBad ? '<span class="pill bad">熔斷</span>' : '<span class="pill ok">正常</span>') + '</b></div>' +
+    '<div class="row"><span>歷史最大回撤</span><b>' + (e.maxDDpct*100).toFixed(2) + '%</b></div>' +
+    '<div class="row"><span>最大單日虧損</span><b>' + worst[0] + '：' + fmt(Math.min(0,worst[1])) + (startEq ? "（" + (Math.min(0,worst[1])/startEq*100).toFixed(2) + "%）" : "") + '</b></div>' +
+    '<div class="row"><span>超過單筆風險上限的交易</span><b class="' + (over.length?"neg":"pos") + '">' + over.length + ' 筆</b></div>' +
+    '<div class="row"><span>未填停損價（無法檢查風險）</span><b class="' + (noSL?"warn":"") + '">' + noSL + ' 筆</b></div>';
+
+  const st = stats(S.trades);
+  const p = 1 - st.winRate;
+  const be = st.payoff > 0 ? 1 / (1 + st.payoff) : null;
+  $("#expOut").innerHTML = st.n ?
+    '<div class="row"><span>交易筆數</span><b>' + st.n + '</b></div>' +
+    '<div class="row"><span>勝率</span><b>' + (st.winRate*100).toFixed(1) + '%</b></div>' +
+    '<div class="row"><span>平均獲利 / 平均虧損</span><b>' + fmt(st.avgWin) + ' / ' + fmt(st.avgLoss) + '</b></div>' +
+    '<div class="row"><span>賺賠比（平均獲利÷平均虧損）</span><b>' + st.payoff.toFixed(2) + '</b></div>' +
+    '<div class="row"><span>損益兩平所需勝率</span><b>' + (be==null?"—":(be*100).toFixed(1)+"%") + '</b></div>' +
+    '<div class="row"><span>期望值／筆</span><b class="' + cls(st.expectancy) + '">' + fmt(st.expectancy) + '</b></div>' +
+    '<div class="row"><span>平均 R</span><b>' + (st.avgR==null?"—":st.avgR.toFixed(2)) + '</b></div>' +
+    '<div class="row"><span>盈虧比 PF</span><b>' + pfStr(st.pf) + '</b></div>' +
+    '<div class="row"><span>連續 5 筆虧損的機率（理論）</span><b>' + (Math.pow(p, 5)*100).toFixed(1) + '%</b></div>' : '<p class="note">尚無交易資料。</p>';
+}
+
+// ---------- review ----------
+function renderReview(){
+  const m = $("#rvMonth").value || latestMonth(); $("#rvMonth").value = m;
+  const mt = S.trades.filter(t => ym(t.date) === m), st = stats(mt), lm = ledgerMonth(m);
+  const k = [["交易筆數", st.n, ""], ["淨損益", fmt(st.net), cls(st.net)], ["勝率", st.n ? (st.winRate*100).toFixed(1)+"%" : "—", ""], ["PF", st.n ? pfStr(st.pf) : "—", ""], ["平均 R", st.avgR==null?"—":st.avgR.toFixed(2), ""], ["本月結餘（記帳）", fmt(lm.inc-lm.exp), cls(lm.inc-lm.exp)]];
+  $("#rvKpis").innerHTML = k.map(a => '<div class="card kpi"><div class="label">' + a[0] + '</div><div class="value ' + a[2] + '">' + a[1] + '</div></div>').join("");
+  const strats = [...new Set(mt.map(t=>t.strategy))];
+  $("#rvStrat").innerHTML = '<thead><tr><th class="l">策略</th><th>筆數</th><th>勝率</th><th>PF</th><th>淨損益</th></tr></thead><tbody>' + (strats.length ? strats.map(s => { const x = stats(mt.filter(t=>t.strategy===s)); return '<tr><td class="l">' + esc(s) + '</td><td>' + x.n + '</td><td>' + (x.winRate*100).toFixed(1) + '%</td><td>' + pfStr(x.pf) + '</td><td class="' + cls(x.net) + '">' + fmt(x.net) + '</td></tr>'; }).join("") : '<tr><td colspan="5" class="note">本月沒有交易</td></tr>') + '</tbody>';
+  const f = mt.filter(t=>t.followed!=="否"), nf = mt.filter(t=>t.followed==="否");
+  const emo = [...new Set(mt.map(t=>t.emotion))].map(e => [e, stats(mt.filter(t=>t.emotion===e))]);
+  $("#rvDisc").innerHTML = '<div class="row"><span>遵守計畫</span><b>' + f.length + ' 筆，淨損益 <span class="' + cls(stats(f).net) + '">' + fmt(stats(f).net) + '</span></b></div>' +
+    '<div class="row"><span>未遵守計畫</span><b>' + nf.length + ' 筆，淨損益 <span class="' + cls(stats(nf).net) + '">' + fmt(stats(nf).net) + '</span></b></div>' +
+    '<div class="row"><span>紀律達成率</span><b>' + (mt.length ? (f.length/mt.length*100).toFixed(0)+"%" : "—") + '</b></div>' +
+    (emo.length ? '<h3 style="margin-top:12px">依情緒</h3>' + emo.map(a => '<div class="row"><span>' + esc(a[0]) + '（' + a[1].n + ' 筆）</span><b class="' + cls(a[1].net) + '">' + fmt(a[1].net) + '</b></div>').join("") : "");
+  const rv = S.reviews[m] || {};
+  if (document.activeElement !== $("#rvGood")) $("#rvGood").value = rv.good || "";
+  if (document.activeElement !== $("#rvBad")) $("#rvBad").value = rv.bad || "";
+  if (document.activeElement !== $("#rvNext")) $("#rvNext").value = rv.next || "";
+}
+
+// ---------- settings ----------
+function renderSettings(){
+  $("#stBase").innerHTML = ccyOptions(base());
+  $("#stStart").value = S.settings.startEquity;
+  $("#stRates").innerHTML = Object.entries(S.settings.rates).map(a => '<div class="row"><span>' + esc(a[0]) + '</span><span><input type="number" step="any" data-rate="' + esc(a[0]) + '" value="' + a[1] + '" style="width:120px;text-align:right"> <button class="ghost danger" data-del-ccy="' + esc(a[0]) + '">刪除</button></span></div>').join("") || '<p class="note">尚未新增外幣。</p>';
+  const chip = (c, kind) => '<span class="pill">' + esc(c) + ' <a href="#" data-del-cat="' + kind + '" data-cat="' + esc(c) + '" style="color:var(--red);text-decoration:none;margin-left:4px">×</a></span>';
+  $("#expCats").innerHTML = S.settings.expCats.map(c => chip(c, "exp")).join("");
+  $("#incCats").innerHTML = S.settings.incCats.map(c => chip(c, "inc")).join("");
+  $("#stratList").innerHTML = S.settings.strategies.map(c => chip(c, "strat")).join("");
+  $("#trStrat").innerHTML = S.settings.strategies.map(c => '<option>' + esc(c) + '</option>').join("");
+  $("#rkTrade").value = S.settings.risk.perTrade; $("#rkDay").value = S.settings.risk.dailyLoss; $("#rkDD").value = S.settings.risk.maxDD;
+  $("#trCcy").innerHTML = ccyOptions(base());
+}
+
+function renderAll(){
+  $("#demoBanner").hidden = !S.demo;
+  renderSettings(); fillCatSelect();
+  renderOverview(); renderLedger(); renderBudget(); renderTrades(); renderRisk(); renderReview();
+}
+
+// ---------- events ----------
+$("#nav").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; $$("#nav button").forEach(x => x.classList.toggle("active", x===b)); $$("section.tab").forEach(s => s.classList.toggle("active", s.id === "tab-" + b.dataset.tab)); });
+$("#ledForm [name=type]").addEventListener("change", fillCatSelect);
+$("#ledForm").addEventListener("submit", e => {
+  e.preventDefault(); const f = new FormData(e.target);
+  S.ledger.push({id: uid(), date: f.get("date"), type: f.get("type"), cat: f.get("cat"), item: f.get("item").trim(), amount: num(f.get("amount")), acct: f.get("acct"), note: f.get("note").trim()});
+  save(); e.target.item.value = ""; e.target.amount.value = ""; e.target.note.value = ""; renderAll();
+});
+$("#trForm").addEventListener("submit", e => {
+  e.preventDefault(); const f = new FormData(e.target);
+  S.trades.push({id: uid(), date: f.get("date"), symbol: f.get("symbol").trim(), side: f.get("side"), strategy: f.get("strategy"), entry: num(f.get("entry")), exit: num(f.get("exit")), qty: num(f.get("qty")), pv: num(f.get("pv")) || 1, sl: f.get("sl") === "" ? "" : num(f.get("sl")), fees: num(f.get("fees")), ccy: f.get("ccy"), followed: f.get("followed"), emotion: f.get("emotion"), note: f.get("note").trim()});
+  save(); ["entry","exit","qty","sl","note"].forEach(n => e.target[n].value = ""); e.target.fees.value = 0; renderAll();
+});
+document.addEventListener("click", e => {
+  const t = e.target;
+  if (t.dataset.delLed && confirm("確定刪除這筆收支？")) { S.ledger = S.ledger.filter(x => x.id !== t.dataset.delLed); save(); renderAll(); }
+  if (t.dataset.delTr && confirm("確定刪除這筆交易？")) { S.trades = S.trades.filter(x => x.id !== t.dataset.delTr); save(); renderAll(); }
+  if (t.dataset.delCcy) { delete S.settings.rates[t.dataset.delCcy]; save(); renderAll(); }
+  if (t.dataset.delCat) { e.preventDefault(); const k = t.dataset.delCat, c = t.dataset.cat; const key = k==="exp" ? "expCats" : k==="inc" ? "incCats" : "strategies"; S.settings[key] = S.settings[key].filter(x => x !== c); save(); renderAll(); }
+});
+document.addEventListener("change", e => {
+  const t = e.target;
+  if (t.dataset.bud) { S.budgets[t.dataset.bud] = num(t.value); save(); renderBudget(); renderOverview(); }
+  if (t.dataset.rate) { S.settings.rates[t.dataset.rate] = num(t.value); save(); renderAll(); }
+  if (["ovMonth","ledMonth","ledType","budMonth","trMonth","trSymF","rvMonth"].includes(t.id)) renderAll();
+});
+$("#ledSearch").addEventListener("input", renderLedger);
+["psEq","psRisk","psEntry","psStop","psTarget","psPv","psMin","psFx"].forEach(id => $("#"+id).addEventListener("input", renderRisk));
+[["rkTrade","perTrade"],["rkDay","dailyLoss"],["rkDD","maxDD"]].forEach(a => $("#"+a[0]).addEventListener("change", e => { S.settings.risk[a[1]] = num(e.target.value); save(); renderAll(); }));
+$("#stBase").addEventListener("change", e => { const nb = e.target.value; S.settings.base = nb; if (S.settings.rates[nb]) delete S.settings.rates[nb]; save(); renderAll(); });
+$("#stStart").addEventListener("change", e => { S.settings.startEquity = num(e.target.value); save(); renderAll(); $("#psEq").value = equitySeries().eq.toFixed(2);
+if (base() !== "USD" && S.settings.rates.USD) $("#psFx").value = S.settings.rates.USD; else { const fk = Object.keys(S.settings.rates)[0]; if (fk) $("#psFx").value = S.settings.rates[fk]; } renderRisk(); });
+$("#btnAddCcy").addEventListener("click", () => { const c = (prompt("幣別代碼，例如 USD") || "").trim().toUpperCase(); if (!c || c === base()) return; const r = num(prompt("1 " + c + " = 多少 " + base() + "？", "1")); if (r > 0) { S.settings.rates[c] = r; save(); renderAll(); } });
+[["btnAddExp","newExpCat","expCats"],["btnAddInc","newIncCat","incCats"],["btnAddStrat","newStrat","strategies"]].forEach(a => $("#"+a[0]).addEventListener("click", () => { const v = $("#"+a[1]).value.trim(); if (v && !S.settings[a[2]].includes(v)) { S.settings[a[2]].push(v); $("#"+a[1]).value = ""; save(); renderAll(); } }));
+[["rvGood","good"],["rvBad","bad"],["rvNext","next"]].forEach(a => $("#"+a[0]).addEventListener("change", e => { const m = $("#rvMonth").value; S.reviews[m] = S.reviews[m] || {}; S.reviews[m][a[1]] = e.target.value; save(); }));
+
+function download(name, text, type){ const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
+$("#btnExport").addEventListener("click", () => download("finance_dashboard_backup_" + today() + ".json", JSON.stringify(S, null, 2), "application/json"));
+$("#btnImport").addEventListener("click", () => $("#fileImport").click());
+$("#fileImport").addEventListener("change", e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const d = JSON.parse(r.result); if (!Array.isArray(d.ledger) || !Array.isArray(d.trades)) throw 0; if (confirm("匯入會覆蓋目前資料，確定嗎？")) { S = Object.assign(freshState(), d); S.demo = !!d.demo; save(); renderAll(); } } catch(err) { alert("檔案格式不正確"); } }; r.readAsText(f); e.target.value = ""; });
+$("#btnCsv").addEventListener("click", () => {
+  const head = ["日期","商品","方向","策略","進場","出場","數量","跳動損益","停損","成本","幣別","淨損益","淨損益("+base()+")","R","遵守計畫","情緒","筆記"];
+  const rows = sortedTrades().map(t => { const c = tradeCalc(t); return [t.date,t.symbol,t.side,t.strategy,t.entry,t.exit,t.qty,t.pv,t.sl,t.fees,t.ccy||base(),c.net.toFixed(2),c.netBase.toFixed(2),c.R==null?"":c.R.toFixed(2),t.followed,t.emotion,t.note]; });
+  const csv = "\ufeff" + [head, ...rows].map(r => r.map(v => '"' + String(v ?? "").replace(/"/g,'""') + '"').join(",")).join("\n");
+  download("trades_" + today() + ".csv", csv, "text/csv");
+});
+function clearAll(){ if (confirm("確定清空所有資料？建議先匯出備份。")) { S = freshState(); S.demo = false; save(); renderAll(); } }
+$("#btnReset").addEventListener("click", clearAll);
+$("#btnClearDemo").addEventListener("click", clearAll);
+
+// init
+["#ledForm [name=date]","#trForm [name=date]"].forEach(s => $(s).value = today());
+renderAll();
+$("#psEq").value = equitySeries().eq.toFixed(2);
+if (base() !== "USD" && S.settings.rates.USD) $("#psFx").value = S.settings.rates.USD; else { const fk = Object.keys(S.settings.rates)[0]; if (fk) $("#psFx").value = S.settings.rates[fk]; }
+renderRisk();
+window.__dashboard = { get state(){ return S; }, tradeCalc, stats, equitySeries };
+</script>
+</body>
+</html>
