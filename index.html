@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>客製化儀表板、交易程式與自動化工具代工｜智軒</title>
+<meta name="description" content="提供個人財務與交易風控儀表板客製（HTML／Excel／Google 試算表）、交易程式與策略回測代工（Python／TradingView Pine Script／API 串接）與報表自動化工具。">
+<style>
+:root{--bg:#0f1623;--card:#172033;--line:#26324a;--text:#e6ebf5;--muted:#9aa7bf;--accent:#4f8cff;--accent2:#22c55e;--warn:#fbbf24}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.7}
+a{color:var(--accent);text-decoration:none}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;background:rgba(15,22,35,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);z-index:10}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:60px;gap:12px}
+.brand{font-weight:700;font-size:17px}
+nav a{color:var(--muted);margin-left:16px;font-size:14px}
+nav a:hover{color:var(--text)}
+.hero{padding:72px 0 48px;background:radial-gradient(900px 400px at 80% -10%,rgba(79,140,255,.25),transparent)}
+.hero h1{font-size:clamp(28px,4.5vw,44px);line-height:1.25;margin:0 0 16px}
+.hero p{color:var(--muted);font-size:18px;max-width:720px}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+.btn{display:inline-block;padding:11px 20px;border-radius:10px;background:var(--accent);color:#fff;font-weight:600;border:1px solid var(--accent)}
+.btn.ghost{background:transparent;color:var(--text);border-color:var(--line)}
+section{padding:52px 0;border-top:1px solid var(--line)}
+h2{font-size:28px;margin:0 0 8px}
+.lead{color:var(--muted);margin:0 0 28px}
+.grid{display:grid;gap:18px}
+.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+.card h3{margin:0 0 8px;font-size:19px}
+.card ul{padding-left:20px;margin:10px 0;color:var(--muted)}
+.price{font-size:26px;font-weight:700;margin:10px 0 2px}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:rgba(251,191,36,.15);color:var(--warn);border:1px solid rgba(251,191,36,.4)}
+.tier.featured{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.preview img{width:100%;border-radius:10px;border:1px solid var(--line);display:block}
+.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.thumbs figure{margin:0}.thumbs figcaption{font-size:13px;color:var(--muted);margin-top:6px}
+.note{font-size:13px;color:var(--muted)}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:600}
+details p{color:var(--muted);margin:10px 0 0}
+.contact{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.ph{font-family:ui-monospace,Menlo,monospace;background:#0c1220;border:1px dashed var(--line);padding:6px 10px;border-radius:8px;display:inline-block;margin-top:6px}
+footer{padding:30px 0;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
+.steps{counter-reset:s}.steps .card::before{counter-increment:s;content:counter(s);display:inline-flex;width:28px;height:28px;border-radius:50%;background:var(--accent);align-items:center;justify-content:center;font-weight:700;margin-bottom:8px}
+@media (max-width:820px){.g3,.g2,.contact,.thumbs{grid-template-columns:1fr}nav{display:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand">智軒｜儀表板・交易程式・自動化代工</div>
+  <nav><a href="#services">服務</a><a href="#pricing">方案</a><a href="#preview">作品預覽</a><a href="#process">流程</a><a href="#faq">常見問題</a><a href="#contact">聯絡</a></nav>
+</div></header>
+
+<div class="hero"><div class="wrap">
+  <h1>客製化財務／交易儀表板<br>與交易程式・自動化代工</h1>
+  <p>把記帳、預算、交易日誌、倉位計算整理成打開就能用的儀表板（HTML、Excel 或 Google 試算表）；也提供交易策略回測、盤中掃盤通知、TradingView 指標腳本與資料自動化程式代工。</p>
+  <div class="btns"><a class="btn" href="#contact">詢問需求</a><a class="btn ghost" href="#preview">先看作品預覽</a></div>
+  <p class="note" style="margin-top:18px">所有儀表板與交易程式皆依你提供的邏輯進行純軟體技術代工，不提供投資建議、不代操資金、不保證任何收益。</p>
+</div></div>
+
+<section id="services"><div class="wrap">
+  <h2>可以協助的項目</h2>
+  <p class="lead">依你現有的資料格式與習慣客製，不綁平台、不需註冊帳號。</p>
+  <div class="grid g2">
+    <div class="card"><h3>個人財務儀表板</h3><ul><li>收支記帳、分類統計</li><li>每月預算與超支提醒</li><li>收入、支出與結餘趨勢</li></ul></div>
+    <div class="card"><h3>交易日誌與風控</h3><ul><li>交易紀錄、勝率、獲利因子、R 倍數</li><li>權益曲線與回撤追蹤</li><li>倉位大小計算機（支援台幣帳戶換算美元商品）</li></ul></div>
+    <div class="card"><h3>交易程式與策略回測代工</h3><ul><li>Python 策略回測與績效／回撤分析報告</li><li>盤中自動掃盤與即時通知機器人</li><li>TradingView Pine Script 指標與訊號腳本</li><li>券商／交易所 API 串接與模擬盤風控模組</li></ul></div>
+    <div class="card"><h3>資料與報表自動化</h3><ul><li>CSV／Excel 批次整理與多檔合併</li><li>固定格式報表一鍵產出</li><li>試算表複雜公式與範本重構</li></ul></div>
+  </div>
+</div></section>
+
+<section id="pricing"><div class="wrap">
+  <h2>服務方案</h2>
+  <p class="lead">以下金額為<span class="tag">建議價格・可由智軒自行調整</span>，正式報價以確認需求後為準。</p>
+  <div class="grid g3">
+    <div class="card tier">
+      <h3>基本版｜現成範本＋個人化</h3>
+      <div class="price">NT$ 1,500 起</div><div class="note">建議價格，可調整</div>
+      <ul><li>提供 HTML 或 Excel 儀表板範本</li><li>調整分類、幣別、起始資金、風控參數</li><li>一份使用說明</li><li>1 次小幅修改</li></ul>
+    </div>
+    <div class="card tier featured">
+      <h3>客製版｜依需求打造</h3>
+      <div class="price">NT$ 4,500 起</div><div class="note">建議價格，可調整</div>
+      <ul><li>依你的欄位與流程重新設計</li><li>匯入既有 CSV／Excel 資料</li><li>新增圖表、篩選或計算邏輯</li><li>HTML＋Excel 雙版本（可選）</li><li>2 次修改</li></ul>
+    </div>
+    <div class="card tier">
+      <h3>進階版｜交易程式／自動化代工</h3>
+      <div class="price">NT$ 9,000 起</div><div class="note">建議價格，可調整</div>
+      <ul><li>Python 策略回測、掃盤通知或 API 串接</li><li>TradingView Pine Script 指標／策略腳本</li><li>或客製儀表板＋多檔報表自動化腳本</li><li>交付完整原始碼與操作說明</li><li>交付後 7 天內修正程式錯誤</li></ul>
+    </div>
+  </div>
+  <p class="note" style="margin-top:14px">付款方式：確認需求與報價後先付 50% 訂金（台灣銀行轉帳／LINE Pay／USDT・USDC／PayPal），交付並確認後付尾款。</p>
+</div></section>
+
+<section id="preview"><div class="wrap">
+  <h2>作品預覽</h2>
+  <p class="lead">以下為「個人財務＋交易風控與復盤儀表板」範例，畫面中的數字皆為示範用的範例資料。</p>
+  <div class="preview">
+    <img src="assets/dashboard_範例版_總覽.png" alt="儀表板總覽（範例資料）">
+    <div class="thumbs">
+      <figure><img src="assets/dashboard_範例_交易日誌.png" alt="交易日誌（範例資料）"><figcaption>交易日誌</figcaption></figure>
+      <figure><img src="assets/dashboard_範例_風控計算機.png" alt="風控倉位計算機（範例資料）"><figcaption>風控倉位計算機</figcaption></figure>
+      <figure><img src="assets/dashboard_空白版_風控計算機.png" alt="空白版倉位計算機（含匯率換算）"><figcaption>倉位計算機：台幣帳戶 × 美元商品匯率換算</figcaption></figure>
+    </div>
+  </div>
+  <div class="btns">
+    <a class="btn ghost" href="assets/個人財務交易風控儀表板_範例資料版.html" target="_blank" rel="noopener">開啟範例資料版（HTML）</a>
+    <a class="btn ghost" href="assets/個人財務交易風控儀表板_空白版.html" target="_blank" rel="noopener">開啟空白版（HTML）</a>
+    <a class="btn ghost" href="assets/個人財務交易風控儀表板_Excel版.xlsx">下載 Excel 版</a>
+  </div>
+  <p class="note" style="margin-top:10px">HTML 版為單一檔案，離線可用，資料只存在你自己的瀏覽器。</p>
+</div></section>
+
+<section id="process"><div class="wrap">
+  <h2>合作流程</h2>
+  <div class="grid g3 steps" style="margin-top:20px">
+    <div class="card"><h3>說明需求</h3><p class="note">告訴我想整理哪些資料、目前用什麼格式（截圖或範例檔即可，請先移除敏感個資）。</p></div>
+    <div class="card"><h3>確認範圍與報價</h3><p class="note">我會回覆交付內容、時程與價格；確認後支付 50% 訂金開工。</p></div>
+    <div class="card"><h3>交付與修改</h3><p class="note">交付檔案與使用說明，依方案次數修改，確認後支付尾款。</p></div>
+  </div>
+</div></section>
+
+<section id="faq"><div class="wrap">
+  <h2>常見問題</h2>
+  <details><summary>需要安裝軟體或註冊帳號嗎？</summary><p>HTML 版用瀏覽器直接開啟即可，離線可用；Excel 版需有 Excel 或相容的試算表軟體。也可以改做成 Google 試算表版本。</p></details>
+  <details><summary>我的資料會被上傳嗎？</summary><p>HTML 版資料只儲存在你自己的瀏覽器（localStorage），不會上傳。客製時若需要匯入資料，建議先移除姓名、帳號等敏感資訊。</p></details>
+  <details><summary>可以處理台幣帳戶、美元計價的商品嗎？</summary><p>可以。交易損益與倉位計算都能設定匯率，將美元損益換算成台幣。</p></details>
+  <details><summary>多久可以交付？</summary><p>基本版通常可在 1～2 天內交付；客製與自動化案件依範圍而定，報價時會一併說明時程。</p></details>
+  <details><summary>會提供投資建議、幫人代操或保證獲利嗎？</summary><p>不會。所有儀表板與交易程式皆依你提供的進出場與風控規則進行純軟體技術代工，不構成投資建議，也不代操資金。</p></details>
+  <details><summary>如何付款？</summary><p>台灣客戶可使用銀行轉帳或 LINE Pay；海外客戶支援 USDT／USDC（轉帳前會先確認鏈種）或 PayPal。確認範圍後先付 50% 訂金，交付確認後付尾款。</p></details>
+</div></section>
+
+<section id="contact"><div class="wrap">
+  <h2>聯絡方式</h2>
+  <p class="lead">歡迎說明你的需求，我會回覆可行做法與報價。</p>
+  <div class="contact">
+    <div class="card"><h3>LINE</h3><p><a href="https://line.me/ti/p/~asd7792120" target="_blank" rel="noopener">ID：asd7792120</a></p></div>
+    <div class="card"><h3>Email</h3><p><a href="mailto:vbn7792120@gmail.com">vbn7792120@gmail.com</a></p></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">© 2026 智軒｜客製化儀表板、交易程式與自動化工具代工。本頁所有作品畫面皆為範例資料；服務屬純軟體技術代工，不構成投資建議。</div></footer>
+</body>
+</html>
